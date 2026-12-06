@@ -56,6 +56,9 @@ jobs:
           rm -rf frontend-dist
           cp -a frontend-source/dist frontend-dist
 
+      - name: Disable refresh loading and entrance animations
+        run: node .github/workflows/scripts/disable-entry-transition.mjs
+
       - name: Commit built assets
         run: |
           git config user.name 'github-actions[bot]'
