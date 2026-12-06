@@ -1,5 +1,5 @@
 diff --git a/src/views/UploadHome.vue b/src/views/UploadHome.vue
-index 80e6403..2cb5e5f 100644
+index 80e6403..1ac8260 100644
 --- a/src/views/UploadHome.vue
 +++ b/src/views/UploadHome.vue
 @@ -142,12 +142,12 @@
@@ -7,7 +7,7 @@ index 80e6403..2cb5e5f 100644
              </el-button>
          </div>
 -        <Logo :useConfigLink="true" />
-+        <DashboardTabs class="upload-home-dashboard-tabs" active-tab="" />
++        <DashboardTabs active-tab="" style="position: fixed; top: 20px; left: 20px; z-index: 100;" />
          <div class="header" data-entry="down">
              <h1 class="title" data-entry-idle>
                  <span class="title-crayon-text" aria-hidden="true">{{ headerTitle }}</span>
@@ -35,16 +35,10 @@ index 80e6403..2cb5e5f 100644
          UploadHistory,
          UploadSettingsDialog,
          DirectoryTreePicker,
-@@ -738,6 +738,13 @@ export default {
+@@ -738,6 +738,7 @@ export default {
      min-height: 100vh;
  }
  
-+.upload-home-dashboard-tabs {
-+    position: fixed;
-+    top: 20px;
-+    left: 20px;
-+    z-index: 100;
-+}
 +
  /* 定义顺时针和逆时针旋转动画 */
  .rotate {
