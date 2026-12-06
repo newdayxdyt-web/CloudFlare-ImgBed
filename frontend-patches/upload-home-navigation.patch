@@ -1,0 +1,51 @@
+diff --git a/src/views/UploadHome.vue b/src/views/UploadHome.vue
+index 80e6403..2cb5e5f 100644
+--- a/src/views/UploadHome.vue
++++ b/src/views/UploadHome.vue
+@@ -142,12 +142,12 @@
+                 <font-awesome-icon icon="chevron-down" class="quick-toolbar-icon quick-toolbar-toggle-icon"/>
+             </el-button>
+         </div>
+-        <Logo :useConfigLink="true" />
++        <DashboardTabs class="upload-home-dashboard-tabs" active-tab="" />
+         <div class="header" data-entry="down">
+             <h1 class="title" data-entry-idle>
+                 <span class="title-crayon-text" aria-hidden="true">{{ headerTitle }}</span>
+                 <span class="title-base-text">
+-                    <a class="main-title" href="https://github.com/MarSeventh/CloudFlare-ImgBed" target="_blank">{{ ownerName }}</a><template v-if="!configuredOwnerName"> ImgHub</template>
++                    <span class="main-title">{{ ownerName }}</span><template v-if="!configuredOwnerName"> ImgHub</template>
+                 </span>
+             </h1>
+         </div>
+@@ -266,7 +266,7 @@
+ import UploadForm from '@/components/upload/UploadForm.vue'
+ import Footer from '@/components/Footer.vue'
+ import ToggleDark from '@/components/ToggleDark.vue'
+-import Logo from '@/components/Logo.vue'
++import DashboardTabs from '@/components/DashboardTabs.vue'
+ import { setLocale } from '@/locales'
+ import UploadHistory from '@/components/upload/UploadHistory.vue'
+ import UploadSettingsDialog from '@/components/upload/UploadSettingsDialog.vue'
+@@ -482,7 +482,7 @@ export default {
+         UploadForm,
+         Footer,
+         ToggleDark,
+-        Logo,
++        DashboardTabs,
+         UploadHistory,
+         UploadSettingsDialog,
+         DirectoryTreePicker,
+@@ -738,6 +738,13 @@ export default {
+     min-height: 100vh;
+ }
+ 
++.upload-home-dashboard-tabs {
++    position: fixed;
++    top: 20px;
++    left: 20px;
++    z-index: 100;
++}
++
+ /* 定义顺时针和逆时针旋转动画 */
+ .rotate {
+     animation: spin 2s ease-in-out; /* 动画时长为2秒，执行一次 */
