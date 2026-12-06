@@ -34,7 +34,7 @@ jobs:
           path: frontend-source
 
       - name: Apply homepage navigation patch
-        run: git -C frontend-source apply frontend-patches/upload-home-navigation.patch
+        run: git -C frontend-source apply "$GITHUB_WORKSPACE/frontend-patches/upload-home-navigation.patch"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
