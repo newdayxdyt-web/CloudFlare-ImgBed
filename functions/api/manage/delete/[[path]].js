@@ -5,10 +5,12 @@ import { removeFileFromIndex, batchRemoveFilesFromIndex } from "../../../utils/i
 import { getDatabase } from '../../../utils/databaseAdapter.js';
 import { buildExpiryMarkerKey, getExpiresAt, isMissingRecord } from '../../../utils/fileExpiryHelpers.js';
 import { DiscordAPI } from '../../../utils/storage/discordAPI.js';
+import { TelegramAPI } from '../../../utils/storage/telegramAPI.js';
 import { HuggingFaceAPI } from '../../../utils/storage/huggingfaceAPI.js';
 import { WebDAVAPI } from '../../../utils/storage/webdavAPI.js';
 import {
     resolveDiscordCredentials,
+    resolveTelegramCredentials,
     resolveHuggingFaceCredentials,
     resolveS3Credentials,
     resolveWebDAVCredentials,
@@ -150,6 +152,11 @@ export async function deleteStoredFile(env, fileId, img) {
         await R2DataBase.delete(fileId);
     }
 
+    // Telegram 渠道的图片，需要删除 Telegram 中对应的原始消息
+    if (img.metadata?.Channel === 'TelegramNew' || img.metadata?.Channel === 'Telegram') {
+        return await deleteTelegramFile(env, img);
+    }
+
     // S3 渠道的图片，需要删除S3中对应的图片
     if (img.metadata?.Channel === 'S3') {
         return await deleteS3File(env, img);
@@ -217,6 +224,48 @@ export async function deleteFile(env, fileId, cdnUrl, url) {
     } catch (e) {
         console.error('Delete file failed:', e);
         return { deleted: false, existed: true };
+    }
+}
+
+// 删除 Telegram 渠道的原始消息；分片文件逐条删除
+async function deleteTelegramFile(env, img) {
+    const db = getDatabase(env);
+    const credentials = await resolveTelegramCredentials(db, env, img.metadata);
+    const { botToken, chatId, proxyUrl } = credentials;
+    if (!botToken || !chatId) {
+        console.warn('Telegram file missing channel credentials; cannot delete source message');
+        return false;
+    }
+
+    let messageIds = [];
+    if (img.metadata?.IsChunked) {
+        try {
+            const chunks = JSON.parse(img.value || '[]');
+            messageIds = Array.isArray(chunks) ? chunks.map((chunk) => chunk.messageId).filter(Boolean) : [];
+        } catch (error) {
+            console.warn('Telegram chunk metadata is invalid:', error.message);
+            return false;
+        }
+    } else if (img.metadata?.TgMessageId) {
+        messageIds = [img.metadata.TgMessageId];
+    }
+
+    if (messageIds.length === 0) {
+        // 历史上传记录没有保存 Telegram message_id，无法通过 Bot API 反查或删除
+        console.warn('Telegram file has no stored message_id; removing database record only');
+        return true;
+    }
+
+    try {
+        const api = new TelegramAPI(botToken, proxyUrl);
+        for (const messageId of messageIds) {
+            const deleted = await api.deleteMessage(chatId, messageId);
+            if (!deleted) return false;
+        }
+        return true;
+    } catch (error) {
+        console.error('Telegram Delete Failed:', error);
+        return false;
     }
 }
 

@@ -52,6 +52,24 @@ export class TelegramAPI {
     }
 
     /**
+     * 删除机器人发送到指定聊天中的消息
+     */
+    async deleteMessage(chatId, messageId) {
+        if (!chatId || !messageId) return false;
+        const response = await fetch(`${this.baseURL}/deleteMessage`, {
+            method: 'POST',
+            headers: { ...this.defaultHeaders, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, message_id: messageId }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok || data.result !== true) {
+            console.warn('Telegram deleteMessage failed:', data.description || response.statusText);
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * 获取文件信息
      * @param {Object} responseData - Telegram API响应数据
      * @returns {Object|null} 文件信息对象或null
@@ -61,6 +79,7 @@ export class TelegramAPI {
             file_id: file.file_id,
             file_name: file.file_name || file.file_unique_id,
             file_size: file.file_size,
+            message_id: responseData.result.message_id,
         });
 
         try {
