@@ -63,6 +63,8 @@ export class TelegramAPI {
         });
         const data = await response.json();
         if (!response.ok || !data.ok || data.result !== true) {
+            // 批量分片删除可能在重试前已成功删除部分消息；已不存在视为幂等成功
+            if (/message to delete not found/i.test(data.description || '')) return true;
             console.warn('Telegram deleteMessage failed:', data.description || response.statusText);
             return false;
         }
